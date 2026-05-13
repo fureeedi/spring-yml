@@ -1,0 +1,12 @@
+spring:
+  application:
+    name: project-yml
+
+  mongodb:
+    host: localhost
+    port: 27017
+    database: mydb
+
+  data:
+    mongodb:
+      auto-index-creation: true
