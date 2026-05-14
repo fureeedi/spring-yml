@@ -27,7 +27,7 @@ public class TipoDocumento implements Serializable {
 
     @Nonnull
     @Field("sigla")
-    @Indexed(unique = true, name = "idx_unique_silga")
+    @Indexed(unique = true, name = "idx_unique_sigla")
     @Size(max = 10)
     private String sigla;
 
@@ -46,8 +46,8 @@ public class TipoDocumento implements Serializable {
     private Set<Cliente> clientes = new HashSet<>();
 
     public TipoDocumento(String id, @Nonnull String sigla, @Nonnull String nombreDocumento, @Nonnull Estado estado) {
-        this.sigla = sigla;
         this.id = id;
+        this.sigla = sigla;
         this.nombreDocumento = nombreDocumento;
         this.estado = estado;
     }

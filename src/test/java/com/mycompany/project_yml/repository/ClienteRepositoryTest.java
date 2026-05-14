@@ -2,6 +2,7 @@ package com.mycompany.project_yml.repository;
 
 import com.mycompany.project_yml.domain.Cliente;
 import com.mycompany.project_yml.domain.TipoDocumento;
+import com.mycompany.project_yml.domain.TipoDocumentoEmbedded;
 import com.mycompany.project_yml.domain.enumeration.Estado;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -28,25 +29,27 @@ class ClienteRepositoryTest {
         // Elimina las colecciones de cliente en mongo
         mongoTemplate.dropCollection(Cliente.class);
         // Elimina todos los tipos de documentos en mongo
-        tipoDocumentoRepository.deleteAll();
+        mongoTemplate.dropCollection(TipoDocumento.class);
 
         // Inserta tipo de documento
         TipoDocumento tipoDocumentoCedula = tipoDocumentoRepository.insert(
                 new TipoDocumento(null, "CC", "Cedula de ciudadania", Estado.ACTIVO)
         );
 
-        // Insertar clientes
+        // Construyendo dos clientes nuevos con sus datos iniciales - listos para ser insertados en la base de datos
         Cliente cliente = new Cliente(null, "1029880945", "Freddy", "Jose", "Carrillo", "Pumar");
         Cliente cliente2 = new Cliente(null, "1028880846", "Maria", "Fernanda", "López", "Bravo");
 
         // Verifica que la variable TipoDocumentoCedula exista y tenga un valor - no null
         assertNotNull(tipoDocumentoCedula);
 
-        // Le está diciendo al objeto cliente: "tu tipo de documento es cédula".
-        cliente.setTipoDocumento(tipoDocumentoCedula);
+        // Creando objeto resumido del tipo de documento con solo los datos necesarios del TipoDocumentoCedula que ya existian
+        // Versión simplificada con solo los dos datos: sigla y nombre del documento
+        TipoDocumentoEmbedded tipoDocumentoEmbedded = new TipoDocumentoEmbedded(tipoDocumentoCedula.getSigla(), tipoDocumentoCedula.getNombreDocumento());
 
-        // Le está diciendo al objeto cliente2: "tu tipo de documento es cédula".
-        cliente2.setTipoDocumento(tipoDocumentoCedula);
+        //
+        cliente.setTipoDocumentoEmbedded(tipoDocumentoEmbedded);
+        cliente2.setTipoDocumentoEmbedded(tipoDocumentoEmbedded);
 
         // Le dice al repositorio: "toma este cliente e insértalo en la base de datos", y lo que devuelve lo guarda en clienteGuardado.
         Cliente clienteGuardado = clienteRepository.insert(cliente);
@@ -54,10 +57,10 @@ class ClienteRepositoryTest {
 
         assertNotNull(clienteGuardado.getId());
         assertNotNull(clienteGuardado2.getId());
-        assertNotNull(clienteGuardado.getTipoDocumento());
-        assertNotNull(clienteGuardado2.getTipoDocumento());
-        assertEquals("CC", clienteGuardado.getTipoDocumento().getSigla());
-        assertEquals("CC", clienteGuardado2.getTipoDocumento().getSigla());
+        assertNotNull(clienteGuardado.getTipoDocumentoEmbedded());
+        assertNotNull(clienteGuardado2.getTipoDocumentoEmbedded());
+        assertEquals("CC", clienteGuardado.getTipoDocumentoEmbedded().getSigla());
+        assertEquals("CC", clienteGuardado2.getTipoDocumentoEmbedded().getSigla());
         assertEquals(2, clienteRepository.count());
 
     }

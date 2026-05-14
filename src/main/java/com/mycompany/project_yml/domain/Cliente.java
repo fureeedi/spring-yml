@@ -4,6 +4,7 @@ import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import jakarta.annotation.Nonnull;
 import jakarta.validation.constraints.Size;
 import org.springframework.data.annotation.Id;
+import org.springframework.data.mongodb.core.index.CompoundIndex;
 import org.springframework.data.mongodb.core.index.Indexed;
 import org.springframework.data.mongodb.core.mapping.DBRef;
 import org.springframework.data.mongodb.core.mapping.Document;
@@ -14,6 +15,15 @@ import java.io.Serial;
 import java.io.Serializable;
 
 @Document(collection = "cliente")
+
+// Anotación para Indice Compuesto
+// Evita que dos clientes tengan la misma combinación de número de documento y tipo de documento
+@CompoundIndex(
+        name = "idx_unique_cliente",
+        def = "{'numero_documento': 1, 'tipo_documento': 1}",
+        unique = true
+)
+
 public class Cliente implements Serializable {
 
     @Serial
@@ -48,10 +58,9 @@ public class Cliente implements Serializable {
 
     // Relación uno a uno
     // Solo referencia que el cliente tiene tipo de documento
-    @DBRef
+
     @Field("tipo_documento")
-    @JsonIgnoreProperties(value = {"clientes"}, allowSetters = true)
-    private TipoDocumento tipoDocumento;
+    private TipoDocumentoEmbedded tipoDocumentoEmbedded;
 
     @DocumentReference
     @Field("cuenta")
@@ -116,12 +125,12 @@ public class Cliente implements Serializable {
     }
 
 
-    public TipoDocumento getTipoDocumento() {
-        return tipoDocumento;
+    public TipoDocumentoEmbedded getTipoDocumentoEmbedded() {
+        return tipoDocumentoEmbedded;
     }
 
-    public void setTipoDocumento(TipoDocumento tipoDocumento) {
-        this.tipoDocumento = tipoDocumento;
+    public void setTipoDocumentoEmbedded(TipoDocumentoEmbedded tipoDocumentoEmbedded) {
+        this.tipoDocumentoEmbedded = tipoDocumentoEmbedded;
     }
 
     public Cuenta setCuenta(){
