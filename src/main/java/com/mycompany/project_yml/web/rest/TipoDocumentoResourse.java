@@ -68,14 +68,21 @@ public class TipoDocumentoResourse {
 
     // GET /api/document-types/{id}
     @GetMapping("/tipo-documentos/{id}") // endpoint to get a document type by id
-    public String getTipoDocumentoById(@PathVariable("id") Long id) {
-        return "GET DOCUMENT TYPE BY ID: " + id;
+    public ResponseEntity<TipoDocumento> getTipoDocumentoById(@PathVariable("id") String id) {
+        if (id == null) {
+            return ResponseEntity.badRequest().build();
+        }else {
+            Optional<TipoDocumento> tipoDocumento = tipoDocumentoRepository.findById(id);
+            return tipoDocumento.map(documento -> ResponseEntity.ok().body(documento)).orElseGet(() -> ResponseEntity.badRequest().build());
+        }
     }
 
     // DELETE /api/document-types/{id}
     @DeleteMapping("/tipo-documentos/{id}") // endpoint to delete a document type by id
-    public String deleteTipoDocumento(@PathVariable("id") Long id) {
-        return "DELETE DOCUMENT TYPE BY ID: " + id;
+    public ResponseEntity<Void> deleteTipoDocumento(@PathVariable("id") String id) {
+        LOG.debug("se borro el id: {}", id);
+        tipoDocumentoRepository.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
 }
