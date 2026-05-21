@@ -2,9 +2,9 @@ package com.mycompany.project_yml.web.rest;
 
 import com.mycompany.project_yml.domain.TipoDocumento;
 import com.mycompany.project_yml.repository.TipoDocumentoRepository;
+import com.mycompany.project_yml.repository.service.TipoDocumentoService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,10 +19,13 @@ public class TipoDocumentoResourse {
 
     private final TipoDocumentoRepository tipoDocumentoRepository;
 
+    private final TipoDocumentoService tipoDocumentoService;
+
     private static final Logger LOG = LoggerFactory.getLogger(TipoDocumentoResourse.class);
 
-    public TipoDocumentoResourse(TipoDocumentoRepository tipoDocumentoRepository) {
+    public TipoDocumentoResourse(TipoDocumentoRepository tipoDocumentoRepository, TipoDocumentoService tipoDocumentoService) {
         this.tipoDocumentoRepository = tipoDocumentoRepository;
+        this.tipoDocumentoService = tipoDocumentoService;
     }
 
     // POST /api/document-types - CREA TIPO DE DOCUMENTO
@@ -32,7 +35,7 @@ public class TipoDocumentoResourse {
         if (tipoDocumento.getId() != null) {
             return ResponseEntity.badRequest().build();
         } else {
-            TipoDocumento tipoDocumentoSaved = tipoDocumentoRepository.insert(tipoDocumento);
+            TipoDocumento tipoDocumentoSaved = tipoDocumentoService.save(tipoDocumento);
             return ResponseEntity.created(new URI("api/tipo-documentos/" + tipoDocumentoSaved.getId())).body(tipoDocumentoSaved);
         }
     }
@@ -59,16 +62,18 @@ public class TipoDocumentoResourse {
 
     }
 
-    // GET /api/document-types
+    // GET /api/document-types - BUSCA TODOS LOS TIPOS DE DOCUMENTOS
     @GetMapping("/tipo-documentos") // endpoint to get all document types
     public ResponseEntity<List<TipoDocumento>> getTipoDocumento() {
+        LOG.debug("se busca: {}");
         List<TipoDocumento> tipoDocumentos = tipoDocumentoRepository.findAll();
         return ResponseEntity.ok().body(tipoDocumentos);
     }
 
-    // GET /api/document-types/{id}
+    // GET /api/document-types/{id} - BUSCA TIPO DE DOCUMENTO POR ID
     @GetMapping("/tipo-documentos/{id}") // endpoint to get a document type by id
     public ResponseEntity<TipoDocumento> getTipoDocumentoById(@PathVariable("id") String id) {
+        LOG.debug("se busca por id: {}", id);
         if (id == null) {
             return ResponseEntity.badRequest().build();
         }else {
@@ -77,7 +82,7 @@ public class TipoDocumentoResourse {
         }
     }
 
-    // DELETE /api/document-types/{id}
+    // DELETE /api/document-types/{id} - ELEMINA TIPO DE DOCUMENTO POR ID
     @DeleteMapping("/tipo-documentos/{id}") // endpoint to delete a document type by id
     public ResponseEntity<Void> deleteTipoDocumento(@PathVariable("id") String id) {
         LOG.debug("se borro el id: {}", id);
