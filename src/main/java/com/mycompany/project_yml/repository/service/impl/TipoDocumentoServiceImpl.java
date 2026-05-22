@@ -5,6 +5,8 @@ import com.mycompany.project_yml.repository.TipoDocumentoRepository;
 import com.mycompany.project_yml.repository.service.TipoDocumentoService;
 import org.springframework.stereotype.Service;
 
+import java.util.Optional;
+
 @Service
 public class TipoDocumentoServiceImpl implements TipoDocumentoService {
 
@@ -18,5 +20,15 @@ public class TipoDocumentoServiceImpl implements TipoDocumentoService {
     @Override
     public TipoDocumento save(TipoDocumento tipoDocumento) {
         return tipoDocumentoRepository.insert(tipoDocumento);
+    }
+
+    @Override
+    public TipoDocumento update(TipoDocumento tipoDocumento) {
+        return tipoDocumentoRepository.save(tipoDocumento);
+    }
+
+    @Override
+    public Optional<TipoDocumento> findOne(String id) {
+        return  tipoDocumentoRepository.findById(id);
     }
 }
